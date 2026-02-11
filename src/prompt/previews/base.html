@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GiftWise AI - Gift Recommendation</title>
+    <style>
+        :root {
+            /* Default Theme - Premium Minimal */
+            --bg: #F9FAFB;
+            --card: #FFFFFF;
+            --text: #111827;
+            --accent: #6366F1;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --border: #E5E7EB;
+            --secondary: #6B7280;
+            --hover: rgba(99, 102, 241, 0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: var(--transition);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Theme Switcher */
+        .theme-switcher {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(var(--card-rgb), 0.9);
+        }
+
+        .theme-switcher h3 {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .theme-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .theme-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .theme-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Landing Section */
+        .landing-section {
+            text-align: center;
+            padding: 80px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            color: var(--accent);
+            display: inline-block;
+        }
+
+        .headline {
+            font-size: 44px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .subtext {
+            font-size: 18px;
+            color: var(--secondary);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Quiz Section */
+        .quiz-section {
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .quiz-step {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .quiz-step.active {
+            display: block;
+        }
+
+        .step-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .step-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .step-description {
+            color: var(--secondary);
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .step-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 30px;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .progress-dot.active {
+            background: var(--accent);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 30px;
+        }
+
+        .option-card {
+            background: var(--card);
+            border-radius: var(--border-radius);
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .option-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-card.selected {
+            border-color: var(--accent);
+            background: var(--hover);
+        }
+
+        .option-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .option-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+        }
+
+        .nav-button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Section */
+        .results-section {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .results-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .results-subtitle {
+            font-size: 17px;
+            color: var(--secondary);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background: var(--card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        }
+
+        .product-image {
+            height: 180px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            opacity: 0.9;
+        }
+
+        .product-content {
+            padding: 24px;
+        }
+
+        .product-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .product-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .platform-badge {
+            background: var(--hover);
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        .buy-button {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .buy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .headline {
+                font-size: 32px;
+            }
+
+            .subtext {
+                font-size: 16px;
+            }
+
+            .step-title {
+                font-size: 26px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .theme-buttons {
+                gap: 6px;
+            }
+
+            .theme-btn {
+                padding: 5px 12px;
+                font-size: 11px;
+            }
+
+            .quiz-navigation {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .nav-button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .headline {
+                font-size: 28px;
+            }
+
+            .landing-section {
+                padding: 60px 20px;
+            }
+
+            .step-title {
+                font-size: 22px;
+            }
+
+            .results-title {
+                font-size: 28px;
+            }
+
+            .product-image {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Theme Switcher -->
+        <div class="theme-switcher">
+            <h3>Switch UI Theme</h3>
+            <div class="theme-buttons">
+                <button class="theme-btn active" data-theme="premium">Premium Minimal</button>
+                <button class="theme-btn" data-theme="romantic">Romantic</button>
+                <button class="theme-btn" data-theme="colorful">Colorful</button>
+                <button class="theme-btn" data-theme="girlish">Girlish</button>
+                <button class="theme-btn" data-theme="festive">Festive Indian</button>
+                <button class="theme-btn" data-theme="neon">Dark Neon AI</button>
+                <button class="theme-btn" data-theme="pastel">Soft Pastel</button>
+                <button class="theme-btn" data-theme="luxury">Black & Gold Luxury</button>
+            </div>
+        </div>
+
+        <!-- Landing Section -->
+        <section class="landing-section" id="landing">
+            <div class="logo">GiftWise AI</div>
+            <h1 class="headline">Find the Perfect Gift in 30 Seconds</h1>
+            <p class="subtext">AI-powered gift recommendations tailored to personality, occasion, and preferences. No
+                more gift-giving stress.</p>
+            <button class="cta-button" id="startQuiz">Start Gift Finder</button>
+        </section>
+
+        <!-- Quiz Section -->
+        <section class="quiz-section" id="quiz">
+            <!-- Step 1 -->
+            <div class="quiz-step active" data-step="1">
+                <div class="step-header">
+                    <h2 class="step-title">Who is the gift for?</h2>
+                    <p class="step-description">Select the recipient's relationship to you</p>
+                    <div class="step-progress">
+                        <div class="progress-dot active"></div>
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot"></div>
+                    </div>
+                </div>
+                <div class="options-grid">
+                    <div class="option-card" data-value="partner">
+                        <div class="option-icon">💝</div>
+                        <div class="option-text">Partner / Spouse</div>
+                    </div>
+                    <div class="option-card" data-value="parent">
+                        <div class="option-icon">👨‍👩‍👧</div>
+                        <div class="option-text">Parent / Family</div>
+                    </div>
+                    <div class="option-card" data-value="friend">
+                        <div class="option-icon">👯</div>
+                        <div class="option-text">Friend</div>
+                    </div>
+                    <div class="option-card" data-value="colleague">
+                        <div class="option-icon">💼</div>
+                        <div class="option-text">Colleague</div>
+                    </div>
+                </div>
+                <div class="quiz-navigation">
+                    <button class="nav-button" disabled>Previous</button>
+                    <button class="nav-button" id="nextStep1">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="quiz-step" data-step="2">
+                <div class="step-header">
+                    <h2 class="step-title">Age range of recipient?</h2>
+                    <p class="step-description">This helps us recommend age-appropriate gifts</p>
+                    <div class="step-progress">
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot active"></div>
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot"></div>
+                    </div>
+                </div>
+                <div class="options-grid">
+                    <div class="option-card" data-value="18-25">
+                        <div class="option-icon">🎓</div>
+                        <div class="option-text">18-25 Years</div>
+                    </div>
+                    <div class="option-card" data-value="26-35">
+                        <div class="option-icon">💼</div>
+                        <div class="option-text">26-35 Years</div>
+                    </div>
+                    <div class="option-card" data-value="36-50">
+                        <div class="option-icon">👑</div>
+                        <div class="option-text">36-50 Years</div>
+                    </div>
+                    <div class="option-card" data-value="50+">
+                        <div class="option-icon">🎩</div>
+                        <div class="option-text">50+ Years</div>
+                    </div>
+                </div>
+                <div class="quiz-navigation">
+                    <button class="nav-button" id="prevStep2">Previous</button>
+                    <button class="nav-button" id="nextStep2">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="quiz-step" data-step="3">
+                <div class="step-header">
+                    <h2 class="step-title">What's your budget range?</h2>
+                    <p class="step-description">Select your preferred spending range</p>
+                    <div class="step-progress">
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot active"></div>
+                        <div class="progress-dot"></div>
+                    </div>
+                </div>
+                <div class="options-grid">
+                    <div class="option-card" data-value="low">
+                        <div class="option-icon">💰</div>
+                        <div class="option-text">Under $50</div>
+                    </div>
+                    <div class="option-card" data-value="medium">
+                        <div class="option-icon">💵</div>
+                        <div class="option-text">$50 - $150</div>
+                    </div>
+                    <div class="option-card" data-value="high">
+                        <div class="option-icon">💎</div>
+                        <div class="option-text">$150 - $500</div>
+                    </div>
+                    <div class="option-card" data-value="premium">
+                        <div class="option-icon">👑</div>
+                        <div class="option-text">$500+</div>
+                    </div>
+                </div>
+                <div class="quiz-navigation">
+                    <button class="nav-button" id="prevStep3">Previous</button>
+                    <button class="nav-button" id="nextStep3">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="quiz-step" data-step="4">
+                <div class="step-header">
+                    <h2 class="step-title">What are their interests?</h2>
+                    <p class="step-description">Select primary interests for personalized recommendations</p>
+                    <div class="step-progress">
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot"></div>
+                        <div class="progress-dot active"></div>
+                    </div>
+                </div>
+                <div class="options-grid">
+                    <div class="option-card" data-value="tech">
+                        <div class="option-icon">💻</div>
+                        <div class="option-text">Tech & Gadgets</div>
+                    </div>
+                    <div class="option-card" data-value="fashion">
+                        <div class="option-icon">👗</div>
+                        <div class="option-text">Fashion & Beauty</div>
+                    </div>
+                    <div class="option-card" data-value="fitness">
+                        <div class="option-icon">💪</div>
+                        <div class="option-text">Fitness & Wellness</div>
+                    </div>
+                    <div class="option-card" data-value="books">
+                        <div class="option-icon">📚</div>
+                        <div class="option-text">Books & Learning</div>
+                    </div>
+                </div>
+                <div class="quiz-navigation">
+                    <button class="nav-button" id="prevStep4">Previous</button>
+                    <button class="nav-button" id="getResults">Get Recommendations</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="results">
+            <div class="results-header">
+                <h2 class="results-title">AI-Powered Gift Recommendations</h2>
+                <p class="results-subtitle">Curated based on your preferences and our machine learning algorithms</p>
+            </div>
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-image">🎧</div>
+                    <div class="product-content">
+                        <h3 class="product-title">Premium Wireless Headphones</h3>
+                        <p class="product-desc">Noise-cancelling over-ear headphones with 30-hour battery life. Perfect
+                            for music lovers and travelers.</p>
+                        <div class="product-meta">
+                            <div class="product-price">$179.99</div>
+                            <div class="platform-badge">Amazon</div>
+                        </div>
+                        <button class="buy-button">View on Amazon</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">📚</div>
+                    <div class="product-content">
+                        <h3 class="product-title">E-Reader with Backlight</h3>
+                        <p class="product-desc">Paper-like display with adjustable warm light. Waterproof design ideal
+                            for book enthusiasts.</p>
+                        <div class="product-meta">
+                            <div class="product-price">$139.99</div>
+                            <div class="platform-badge">Flipkart</div>
+                        </div>
+                        <button class="buy-button">View on Flipkart</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">🧴</div>
+                    <div class="product-content">
+                        <h3 class="product-title">Skincare Gift Set</h3>
+                        <p class="product-desc">Premium skincare bundle with natural ingredients. Complete regimen for
+                            glowing skin.</p>
+                        <div class="product-meta">
+                            <div class="product-price">$89.99</div>
+                            <div class="platform-badge">Myntra</div>
+                        </div>
+                        <button class="buy-button">View on Myntra</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Theme Configuration (Solid Colors Only)
+        const themes = {
+            premium: {
+                bg: '#F9FAFB',
+                card: '#FFFFFF',
+                text: '#111827',
+                accent: '#6366F1',
+                shadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+                border: '#E5E7EB',
+                secondary: '#6B7280',
+                hover: 'rgba(99, 102, 241, 0.1)'
+            },
+            romantic: {
+                bg: '#FFF1F2',
+                card: '#FFFFFF',
+                text: '#4B1C1C',
+                accent: '#E11D48',
+                shadow: '0 2px 8px rgba(225, 29, 72, 0.1)',
+                border: '#FECDD3',
+                secondary: '#9F1239',
+                hover: 'rgba(225, 29, 72, 0.1)'
+            },
+            colorful: {
+                bg: '#F3F4F6',
+                card: '#FFFFFF',
+                text: '#111827',
+                accent: '#F59E0B',
+                shadow: '0 2px 8px rgba(245, 158, 11, 0.1)',
+                border: '#D1D5DB',
+                secondary: '#6B7280',
+                hover: 'rgba(245, 158, 11, 0.1)'
+            },
+            girlish: {
+                bg: '#FCE7F3',
+                card: '#FFFFFF',
+                text: '#831843',
+                accent: '#EC4899',
+                shadow: '0 2px 8px rgba(236, 72, 153, 0.1)',
+                border: '#F9A8D4',
+                secondary: '#BE185D',
+                hover: 'rgba(236, 72, 153, 0.1)'
+            },
+            festive: {
+                bg: '#FFF7ED',
+                card: '#FFFFFF',
+                text: '#7C2D12',
+                accent: '#9A3412',
+                shadow: '0 2px 8px rgba(154, 52, 18, 0.1)',
+                border: '#FDBA74',
+                secondary: '#9A3412',
+                hover: 'rgba(154, 52, 18, 0.1)'
+            },
+            neon: {
+                bg: '#0F172A',
+                card: '#1E293B',
+                text: '#F8FAFC',
+                accent: '#22D3EE',
+                shadow: '0 2px 8px rgba(34, 211, 238, 0.15)',
+                border: '#334155',
+                secondary: '#94A3B8',
+                hover: 'rgba(34, 211, 238, 0.15)'
+            },
+            pastel: {
+                bg: '#ECFEFF',
+                card: '#FFFFFF',
+                text: '#134E4A',
+                accent: '#14B8A6',
+                shadow: '0 2px 8px rgba(20, 184, 166, 0.1)',
+                border: '#A5F3FC',
+                secondary: '#0F766E',
+                hover: 'rgba(20, 184, 166, 0.1)'
+            },
+            luxury: {
+                bg: '#000000',
+                card: '#111111',
+                text: '#FFFFFF',
+                accent: '#D4AF37',
+                shadow: '0 2px 8px rgba(212, 175, 55, 0.1)',
+                border: '#333333',
+                secondary: '#A9A9A9',
+                hover: 'rgba(212, 175, 55, 0.1)'
+            }
+        };
+
+        // State Management
+        let currentTheme = 'premium';
+        let currentStep = 1;
+        const userSelections = {};
+
+        // DOM Elements
+        const themeButtons = document.querySelectorAll('.theme-btn');
+        const startQuizBtn = document.getElementById('startQuiz');
+        const quizSection = document.getElementById('quiz');
+        const landingSection = document.getElementById('landing');
+        const resultsSection = document.getElementById('results');
+        const optionCards = document.querySelectorAll('.option-card');
+
+        // Theme Switching
+        themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const theme = btn.dataset.theme;
+                switchTheme(theme);
+
+                themeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        function switchTheme(theme) {
+            currentTheme = theme;
+            const themeConfig = themes[theme];
+
+            document.documentElement.style.setProperty('--bg', themeConfig.bg);
+            document.documentElement.style.setProperty('--card', themeConfig.card);
+            document.documentElement.style.setProperty('--text', themeConfig.text);
+            document.documentElement.style.setProperty('--accent', themeConfig.accent);
+            document.documentElement.style.setProperty('--shadow', themeConfig.shadow);
+            document.documentElement.style.setProperty('--border', themeConfig.border);
+            document.documentElement.style.setProperty('--secondary', themeConfig.secondary);
+            document.documentElement.style.setProperty('--hover', themeConfig.hover);
+
+            // Update product images to match theme
+            document.querySelectorAll('.product-image').forEach(img => {
+                img.style.backgroundColor = themeConfig.accent;
+            });
+        }
+
+        // Quiz Navigation
+        startQuizBtn.addEventListener('click', () => {
+            landingSection.style.display = 'none';
+            quizSection.style.display = 'block';
+            showStep(1);
+        });
+
+        // Step Navigation
+        document.getElementById('nextStep1').addEventListener('click', () => showStep(2));
+        document.getElementById('nextStep2').addEventListener('click', () => showStep(3));
+        document.getElementById('nextStep3').addEventListener('click', () => showStep(4));
+        document.getElementById('getResults').addEventListener('click', showResults);
+
+        document.getElementById('prevStep2').addEventListener('click', () => showStep(1));
+        document.getElementById('prevStep3').addEventListener('click', () => showStep(2));
+        document.getElementById('prevStep4').addEventListener('click', () => showStep(3));
+
+        function showStep(step) {
+            document.querySelectorAll('.quiz-step').forEach(stepEl => {
+                stepEl.classList.remove('active');
+            });
+
+            document.querySelector(`.quiz-step[data-step="${step}"]`).classList.add('active');
+
+            document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index < step);
+            });
+
+            currentStep = step;
+        }
+
+        // Option Selection
+        optionCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const step = card.closest('.quiz-step').dataset.step;
+                const value = card.dataset.value;
+
+                userSelections[`step${step}`] = value;
+
+                card.closest('.options-grid').querySelectorAll('.option-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+
+                card.classList.add('selected');
+            });
+        });
+
+        // Show Results
+        function showResults() {
+            quizSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+        }
+
+        // Initialize with Premium Minimal theme
+        switchTheme('premium');
+    </script>
+</body>
+
+</html>
